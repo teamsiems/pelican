@@ -168,6 +168,7 @@ def wp2fields(xml, wp_custpost=False):
             post_name = item.find("post_name").string
             post_id = item.find("post_id").string
             filename = get_filename(post_name, post_id)
+            wp_url = item.find("link").get_text(strip=True)
 
             content = item.find("encoded").string
             raw_date = item.find("post_date").string
@@ -218,6 +219,7 @@ def wp2fields(xml, wp_custpost=False):
                 status,
                 kind,
                 "wp-html",
+                wp_url,
             )
 
 
@@ -762,7 +764,7 @@ def build_asciidoc_header(
 
 
 def build_markdown_header(
-    title, date, author, categories, tags, slug, status=None, attachments=None
+    title, date, author, categories, tags, slug, status=None, attachments=None, wp_url=None
 ):
     """Build a header from a list of fields"""
     header = f"Title: {title}\n"
@@ -780,6 +782,8 @@ def build_markdown_header(
         header += f"Status: {status}\n"
     if attachments:
         header += "Attachments: {}\n".format(", ".join(attachments))
+    if wp_url:
+        header += f"Wp-url: {wp_url}\n"
     header += "\n"
     return header
 
@@ -979,6 +983,7 @@ def fields2pelican(
         status,
         kind,
         in_markup,
+        wp_url,
     ) in fields:
         if filter_author and filter_author != author:
             continue
@@ -1018,6 +1023,7 @@ def fields2pelican(
                 slug,
                 status,
                 links.values() if links else None,
+                wp_url,
             )
         else:
             out_markup = "rst"
